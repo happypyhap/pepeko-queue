@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* 📱 จัดการขนาดหน้าจอให้พอดีทั้งมือถือและคอม (Responsive) */
+    html {
+      background-color: #EEF6F9; /* สีพื้นหลังของพื้นที่ว่างซ้าย-ขวา เวลาเปิดในคอม */
+    }
+    body {
+      max-width: 520px; /* จำกัดความกว้างเมื่อเปิดบนคอม จะได้ไม่ยืด */
+      margin: 0 auto; /* จัดเว็บให้อยู่กึ่งกลางหน้าจอเสมอ */
+      padding: 20px; /* เว้นขอบซ้าย-ขวาบนมือถือให้ดูไม่อึดอัด */
+      background-color: transparent; /* ให้กลืนไปกับสี html */
+      box-sizing: border-box;
+      font-family: 'Mali', cursive; /* ใช้ฟอนต์น่ารักของเรา */
+      color: #5499C7;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 420px; /* ขนาดพอดีมือถือ */
+      padding: 20px;
+      box-sizing: border-box;
+      min-height: 100vh;
+    }
+    /* ส่วนหัวโปรไฟล์ร้าน */
+    .header-card {
+      padding: 10px 10px 30px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #D4E6F1; /* มีแค่เส้นขีดเส้นใต้ */
+      background: transparent; /* โปร่งใส ไม่มีพื้นหลังขาว */
+      box-shadow: none; /* เอาเงาออก */
+      border-radius: 0;
+    }
+    .app-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0;
+      color: #2980B9; /* สีฟ้าเข้มตัวหนังสือหัวข้อ */
+    }
+    .app-subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 5px;
+    }
+    .profile-pic {
+      width: 50px;
+      height: 50px;
+      background: #FFFFFF;
+      padding: 4px 4px 12px 4px; /* เว้นขอบด้านล่างให้หนากว่าด้านอื่น */
+      border-radius: 2px;
+      box-shadow: 2px 4px 8px rgba(169, 204, 227, 0.4);
+      transform: rotate(5deg); /* เอียงรูปนิดๆ ให้ดูขี้เล่น */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .profile-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* การ์ดคิวงาน */
+    .queue-card {
+      background: var(--card);
+      padding: 20px;
+      margin-bottom: 15px;
+      border-left: 8px solid #E0FFFF; /* แถบตั๋วสีฟ้าเข้มด้านซ้าย */
+      border-top: 1px solid #D4E6F1;
+      border-right: 1px solid #D4E6F1;
+      border-bottom: 1px solid #D4E6F1;
+      border-radius: 2px;
+      box-shadow: 3px 3px 8px rgba(169, 204, 227, 0.2);
+    }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+    .ticket-title { 
+      font-size: 18px; 
+      font-weight: 600; 
+      color: #154360; 
+      margin-bottom: 2px;
+    }
+    .model-subtitle { 
+      font-size: 14px; /* ปรับให้ตัวเล็กลง */
+      color: #5499C7; /* สีฟ้าอ่อนลงนิดนึงให้ดูเป็นรายละเอียดรอง */
+      margin-bottom: 10px;
+    }
+    .date-badge {
+      font-size: 13px;
+      color: #5499C7;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #EAF4F9;
+      padding: 5px 12px;
+      border-radius: 12px;
+    }
+    /* ป้าย Tags ต่างๆ ปรับให้เข้ากับธีมฟ้า */
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag-ticket { background: #EBF5FB; color: #2980B9; } /* แท็กฟ้าสว่าง */
+    .tag-status { background: #F0F8FF; color: #87CEFA; } /* แท็กเขียวมิ้นต์ (เข้ากับสีฟ้า) */
+    .tag-payment { background: #F0FFFF; color: #87CEFA; } /* แท็กชมพูอ่อน (ตัดให้เด่นขึ้น) */
+    /* 🌟 ชุดสีป้ายสถานะแยกตามคำ */
+    .status-doing { background: #E8F8F5; color: #1ABC9C; } /* กำลังทำ (สีเขียว) */
+    .status-pending { background: #FFF0F5; color: #FF0000; } /* ยังไม่เริ่ม (สีแดง) */
+    .status-done { background: #F0FFFF; color: #87CEFA; } /* ส่งงานแล้ว (สีฟ้า) */
+    .status-wait { background: #FDEDEC; color: #E74C3C; } /* รอลูกค้าเช็คงาน (สีแดงอ่อน) */
+    .status-default { background: #F2F3F4; color: #7F8C8D; } /* สีเทา ถ้าพิมพ์คำอื่นๆ นอกเหนือจากนี้ */
+    
+    .loading {
+      text-align: center;
+      color: var(--text-sub);
+      margin-top: 50px;
+      font-size: 16px;
+    }
+    /* แถบปุ่มกรองด้านล่างสุด (แบบสี่เหลี่ยมคลีนๆ) */
+    .filter-tabs {
+      display: flex;
+      background: #D4E6F1;
+      border-radius: 4px; /* ปรับเป็น 4px ให้เป็นสี่เหลี่ยมแต่ไม่บาดมือ หรือใส่ 0 ถ้าอยากให้เหลี่ยมเป๊ะๆ */
+      padding: 5px;
+      margin-top: 20px;
+    }
+    .tab {
+      flex: 1; 
+      text-align: center; 
+      padding: 10px 0;
+      font-size: 14px; 
+      font-weight: 600; 
+      color: #5499C7;
+      cursor: pointer; 
+      border-radius: 2px; /* เปลี่ยนจาก 25px เป็น 2px ให้เป็นสี่เหลี่ยม */
+      transition: all 0.3s ease;
+    }
+    .tab.active {
+      background: #FFFFFF; 
+      color: #154360;
+      box-shadow: 0 2px 8px rgba(169, 204, 227, 0.4);
+    }
+   /* แก้ไข: กล่องรูปร้านสี่เหลี่ยมจัตุรัส (ขอบแหลม) */
+    /* แบนเนอร์สี่เหลี่ยม กว้างพอดีกรอบเว็บ */
+    .banner-card {
+      background: var(--card);
+      border-radius: 0px; /* ขอบเหลี่ยมเป๊ะ */
+      padding: 0px; /* เอาขอบขาวออก รูปจะได้เต็มพื้นที่ */
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(169, 204, 227, 0.25);
+      border: 2px solid #D4E6F1;
+      width: 100%; /* ยืดความกว้างให้พอดี 100% */
+      height: 130px; /* ปรับความสูงแบนเนอร์ตามต้องการ (เช่น 100px ถึง 150px) */
+      box-sizing: border-box; /* สำคัญมาก: ทำให้กล่องไม่ล้นขอบจอ */
+      overflow: hidden;
+    }
+    .banner-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* จัดรูปภาพให้พอดีกรอบ ไม่บีบเบี้ยว */
+      border-radius: 0px;
+      display: block;
+    }
+    /* 🎀 ป้ายประเภทคิว (ดึงสีชมพูมาจาก Sheet) */
+    .tag-type { background: #F0F8FF; color: #87CEFA; }
+    /* 🔍 กล่องค้นหาคิว (ดีไซน์เข้าเซ็ตกับแถบประกาศ) */
+    .search-container {
+      margin-bottom: 20px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 15px 20px; /* ขนาดความสูงให้พอๆ กับแถบประกาศ */
+      border: 2px dashed #BEE3ED; /* เส้นประสีฟ้าพาสเทลเป๊ะๆ */
+      border-radius: 12px; /* เปลี่ยนจากทรงแคปซูล เป็นสี่เหลี่ยมมุมโค้งเท่าแถบประกาศ */
+      box-sizing: border-box;
+      font-family: 'Mali', cursive; /* ใช้ฟอนต์น่ารักให้เข้ากัน */
+      color: #5499C7;
+      background: #F4FBFC; /* พื้นหลังสีฟ้าอ่อนๆ สีเดียวกัน */
+      outline: none;
+      font-size: 14px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(190, 227, 237, 0.2);
+    }
+    .search-box::placeholder {
+      color: #A9CCE3; /* สีคำใบ้ (placeholder) อ่อนๆ ละมุนๆ */
+    }
+    .search-box:focus {
+      background: #FFFFFF; /* ตอนเอาเมาส์จิ้มให้พื้นหลังสว่างขึ้น */
+      border-color: #85C1E9;
+      border-style: solid; /* ตอนพิมพ์เปลี่ยนจากเส้นประเป็นเส้นทึบ */
+      box-shadow: 0 6px 15px rgba(133, 193, 233, 0.35);
+      transform: translateY(-2px); /* ลูกเล่นเด้งดึ๋งลอยขึ้นนิดนึงเหมือนเดิม */
+    }
+    /* 📢 แถบประกาศ: สไตล์กระจกใสเบลอๆ */
+    .announcement-bar {
+      background: rgba(255, 255, 255, 0.5); /* ขาวโปร่งแสง */
+      backdrop-filter: blur(8px); /* ทำให้พื้นหลังข้างหลังเบลอ */
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.8); /* เส้นขอบขาวจางๆ */
+      border-radius: 16px;
+      color: #5499C7;
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 14px;
+      font-family: 'Mali', cursive;
+      margin-bottom: 20px;
+      display: none;
+      box-shadow: 0 8px 20px rgba(133, 193, 233, 0.15); /* เงาฟุ้งๆ นุ่มๆ */
+    }
+    /* 👾 ปุ่ม Discord สี่เหลี่ยมเล็กๆ */
+    .discord-btn-small {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F4FBFC; /* สีพื้นหลังเข้าเซ็ต */
+      color: #5865F2;
+      width: 54px; /* ความกว้างปุ่มสี่เหลี่ยม */
+      flex-shrink: 0; /* ป้องกันไม่ให้ปุ่มโดนบีบ */
+      border-radius: 12px; /* โค้งมนเท่ากล่องค้นหา */
+      text-decoration: none;
+      font-size: 24px; /* ขนาดอิโมจิใหญ่ขึ้นให้เห็นชัดๆ */
+      border: 2px dashed #BEE3ED;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(190, 227, 237, 0.2);
+      box-sizing: border-box;
+    }
+    .discord-btn-small:hover {
+      background: #FFFFFF;
+      border-style: solid;
+      box-shadow: 0 6px 15px rgba(133, 193, 233, 0.35);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="banner-card">
+      <img src="https://i.pinimg.com/1200x/f9/f2/b9/f9f2b9c029739c15defa4c343d1fc53e.jpg" alt="Shop Banner">
+    </div>
+    <div class="header-card">
+      <div>
+        <h1 class="app-title">𓂃 ʚଓ PEPEKO ౨ৎ˚₊‧</h1>
+        <div class="app-subtitle">⏔ ꒰ ᧔ C H E C K Q U E U E ᧓ ꒱ ⏔</div>
+      </div>
+      <div class="profile-pic">
+        <img src="https://i.pinimg.com/1200x/86/e6/45/86e645f2f1ae71acf672e455f9c48b5f.jpg" alt="Profile">
+      </div>
+    </div>
+    <div id="loading" class="loading" style="text-align:center; color:#7FB3D5; margin: 20px 0;">กำลังโหลดคิวงาน ꩜ ᯅ ꩜ </div>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 15px; align-items: stretch;">
+      
+      <div id="announcement" class="announcement-bar" style="margin-bottom: 0; flex-grow: 1;"></div>
+      
+      <a href="https://discord.gg/sfPzc23qnH" target="_blank" class="discord-btn-small" title="เข้ากลุ่ม Discord ของร้าน!">
+      <img src="https://i.pinimg.com/736x/48/d4/41/48d4410bb58730476a09223f504b6506.jpg" style="width: 35px; height: 50px; object-fit: contain;">
+      </a>
+      
+    </div> <div class="search-container">
+      <input type="text" id="searchInput" class="search-box" placeholder="⌞ ค้นหาตามticket ( เช่น 0173 )⌝" onkeyup="applyFilters()">
+    </div>
+    <div style="text-align: center; margin-bottom: 15px;">
+      <div style="display: inline-block; background: #F4FBFC; border: 2px dashed #BEE3ED; padding: 6px 15px; border-radius: 20px; font-size: 13px; color: #5499C7; box-shadow: 0 4px 10px rgba(190, 227, 237, 0.2);">
+        ❤︎  คิวที่กำลังทำตอนนี้: <span id="active-count" style="font-weight: bold; color: #E74C3C; font-size: 15px;">0</span> คิว
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <div class="tab active" onclick="filterData('all', this)">ทั้งหมด</div>
+      <div class="tab" onclick="filterData('pending', this)">กำลังทำ</div>
+      <div class="tab" onclick="filterData('done', this)">ส่งงานแล้ว</div>
+    </div>
+
+    <div id="queue-list"></div>
+    <script>
+let allQueueData = [];
+    let currentTab = 'all';
+    let isFirstLoad = true; // 🌟 เพิ่มตัวช่วยเช็คว่าเป็นการโหลดครั้งแรกหรือเปล่า
+
+    window.onload = function() {
+      fetchData(); // สั่งดึงข้อมูลครั้งแรกทันทีที่เปิดเว็บ
+      
+      // 🌟 ตั้งเวลา Auto-Refresh (30000 มิลลิวินาที = 30 วินาที)
+      // คุณแก้มสามารถเปลี่ยนตัวเลข 30000 เป็นเวลาอื่นได้ครับ (เช่น 60000 = 1 นาที)
+      setInterval(fetchData, 10000); 
+    };
+
+    // 🌟 ฟังก์ชันใหม่สำหรับวิ่งไปดึงข้อมูล
+    function fetchData() {
+      // โชว์ข้อความ "กำลังโหลด" เฉพาะตอนเปิดเว็บครั้งแรกเท่านั้น
+      if (isFirstLoad) {
+        document.getElementById('loading').style.display = 'block';
+      }
+      // 🌟 เอาลิงก์ /exec ที่ก๊อปมาเมื่อกี้ มาวางในเครื่องหมายคำพูดด้านล่างนี้ครับ
+      const API_URL = "https://script.google.com/macros/s/AKfycbw7lUqUAGQ9Q5NYb3HblWQ26f5UWWHs2gDCI3V5Nbecg9kd6zMb6ozwBCovuf0xEj8/exec"; 
+
+      fetch(API_URL)
+        .then(response => response.json())
+        .then(data => saveAndDisplay(data))
+        .catch(error => { 
+           console.log("ดึงข้อมูลล้มเหลว: " + error); 
+           if (isFirstLoad) document.getElementById('loading').style.display = 'none';
+        });
+    }
+    function saveAndDisplay(response) {
+      allQueueData = response.queues; 
+      isFirstLoad = false;
+      
+      let annBox = document.getElementById('announcement');
+      if (annBox) {
+        if (response.announce && response.announce.trim() !== "") {
+          annBox.innerHTML = "˖᯽ ݁˖"  + response.announce;
+          annBox.style.display = 'flex';
+        } else {
+          annBox.innerHTML = "pepeko shop ᰔ"; 
+          annBox.style.display = 'flex';
+        }
+      }
+      
+// 🌟 ระบบนับจำนวน "คิวที่กำลังทำ" (นับเฉพาะคำว่า กำลังทำ เท่านั้น)
+      let activeQueues = allQueueData.filter(row => {
+        let statusText = row[2] ? row[2].toString() : '';
+        // สั่งให้หาเฉพาะคิวที่มีคำว่า "กำลังทำ"
+        return statusText.includes('กำลังทำ'); 
+      });
+      let countElement = document.getElementById('active-count');
+      if(countElement) countElement.innerText = activeQueues.length;
+      applyFilters(); 
+    }
+      function filterData(type, element) {
+        const tabs = document.querySelectorAll('.tab');
+        if(tabs.length > 0) {
+          tabs.forEach(t => t.classList.remove('active'));
+          if(element) element.classList.add('active');
+        }
+        currentTab = type;
+        applyFilters();
+      }
+
+      function applyFilters() {
+        let searchElement = document.getElementById('searchInput');
+        let keyword = searchElement ? searchElement.value.toLowerCase() : '';
+
+        let filtered = allQueueData.filter(row => {
+          let statusText = row[2] ? row[2].toString() : '';
+          let isDone = statusText.includes('ส่ง') || statusText.includes('เสร็จ'); 
+          
+          let tabMatch = true;
+          if (currentTab === 'done' && !isDone) tabMatch = false;
+          if (currentTab === 'pending' && isDone) tabMatch = false;
+
+          let ticketMatch = row[0] && row[0].toString().toLowerCase().includes(keyword);
+          let modelMatch = row[1] && row[1].toString().toLowerCase().includes(keyword);
+          let searchMatch = ticketMatch || modelMatch;
+
+          return tabMatch && searchMatch;
+        });
+
+        renderList(filtered);
+      }
+      function renderList(data) {
+      let loadingEl = document.getElementById('loading');
+      if(loadingEl) loadingEl.style.display = 'none';
+      
+      const listContainer = document.getElementById('queue-list');
+      if(!listContainer) return;
+      
+      if (data.length === 0) {
+        listContainer.innerHTML = '<div style="text-align:center; color:#7FB3D5; margin-top:30px;">ไม่มีคิวงาน ☁️</div>';
+        return;
+      }
+
+      let html = '';
+      data.forEach(function(row) {
+        let statusText = row[2] ? row[2].toString() : '';
+        let statusColorClass = 'status-default'; 
+        
+        if (statusText.includes('กำลังทำ')) statusColorClass = 'status-doing';
+        else if (statusText.includes('ยังไม่เริ่ม')) statusColorClass = 'status-pending';
+        else if (statusText.includes('ส่ง') || statusText.includes('เสร็จ')) statusColorClass = 'status-done';
+        else if (statusText.includes('รอ')) statusColorClass = 'status-wait';
+
+        // 🌟 อัปเกรดการ์ด: เพิ่มกำหนดส่ง (ดึงมาจากคอลัมน์ H หรือ row[7])
+        html += `
+          <div class="queue-card">
+            <div class="queue-header" style="margin-bottom: 5px; align-items: flex-start;">
+              <div>
+                <div class="ticket-title">𝄂𝄀𝄁𝄃𝄂𝄂𝄃 ${row[0] || 'ไม่ระบุรหัส'}</div>
+                <div class="model-subtitle">${row[1] || ''}</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-end;">
+                <div class="date-badge" style="background: #F4F9F9; color: #7FB3D5; padding: 4px 8px; border-radius: 12px; font-size: 11px;">
+                  ➜ วันที่รับคิว: ${row[5] || '-'}
+                </div>
+                ${row[7] ? `
+                <div class="date-badge" style="background: #FDEDEC; color: #E74C3C; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                  ➜ วันที่ต้องส่ง: ${row[7]}
+                </div>` : ''}
+              </div>
+            </div>
+            <div class="tags-container" style="margin-top: 8px;">
+              ${row[4] ? `<span class="tag tag-type">Q ${row[4]}</span>` : ''}
+              ${row[2] ? `<span class="tag ${statusColorClass}">✿ ${row[2]}</span>` : ''}
+              ${row[3] ? `<span class="tag tag-payment">♡⸝⸝ ${row[3]}</span>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      listContainer.innerHTML = html;
+    }
+    </script>
+</body>
+</html>
